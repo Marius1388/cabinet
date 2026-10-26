@@ -1,7 +1,10 @@
 import React from 'react';
-import Carousel from 'react-material-ui-carousel';
+import CarouselModule from 'react-material-ui-carousel';
 import StyledSection from './StyledSection';
 import { Paper } from '@mui/material';
+
+// react-material-ui-carousel ships only CommonJS; Vite 8 default-imports it as the whole exports object
+const Carousel = CarouselModule.default ?? CarouselModule;
 
 const items = [1, 2, 3, 4, 5, 6].map((n) => ({
 	description: `Cabinet stomatologic — imagine ${n}`,

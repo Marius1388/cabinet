@@ -1,5 +1,5 @@
 import React from 'react';
-import PhoneIcon from '@mui/icons-material/Phone';
+import { Phone as PhoneIcon } from '@mui/icons-material';
 import { GoogleMap, Marker, useLoadScript } from '@react-google-maps/api';
 import Formular from '@components/Formular';
 import StyledSection from './StyledSection';
