@@ -1,296 +1,201 @@
-
-import React, { useState, useRef, useEffect } from 'react';
-import Popover from '@mui/material/Popover';
-import Typography from '@mui/material/Typography';
-import { MailOutline as MailOutlineIcon } from '@mui/icons-material';
-import TextField from '@mui/material/TextField';
-import Button from '@mui/material/Button';
-import Alert from '@mui/material/Alert';
-import CircularProgress from '@mui/material/CircularProgress';
+import React, { useEffect, useRef, useState } from 'react';
 import ReCAPTCHA from 'react-google-recaptcha';
-import axios from 'axios';
+import { Check, Mail, X } from 'lucide-react';
 import { getRecaptchaSiteKey } from '@/config/envConfig';
+import { PHONE_HREF, PHONE_LABEL } from './schedule';
+
+const ROMANIAN_PHONE = /^\+40[1-9]\d{8}$/;
+const ROMANIAN_MOBILE = /^07[2-8]\d{7}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REQUEST_TIMEOUT_MS = 15000;
+
+const normalizePhone = (value) => value.replace(/[\s().-]/g, '');
+const isValidPhone = (value) => {
+	const phone = normalizePhone(value);
+	return ROMANIAN_PHONE.test(phone) || ROMANIAN_MOBILE.test(phone);
+};
+
+const EMPTY_FORM = { name: '', email: '', phone: '' };
+
+function findProblem(form, captchaToken) {
+	if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) {
+		return { field: !form.name.trim() ? 'name' : !form.email.trim() ? 'email' : 'phone', message: 'Completează numele, emailul și telefonul.' };
+	}
+	if (!EMAIL.test(form.email.trim())) {
+		return { field: 'email', message: 'Adresa de email nu pare corectă.' };
+	}
+	if (!isValidPhone(form.phone)) {
+		return { field: 'phone', message: 'Numărul de telefon nu e valid. Folosește formatul 07xx xxx xxx.' };
+	}
+	if (!captchaToken) {
+		return { field: null, message: 'Bifează „Nu sunt robot” înainte să trimiți.' };
+	}
+	return null;
+}
 
 const Formular = () => {
-	const [loading, setLoading] = useState(false);
-	const [anchorEl, setAnchorEl] = useState(null);
-	const [name, setName] = useState('');
-	const [email, setEmail] = useState('');
-	const [phone, setPhone] = useState('');
-	const [alert, setAlert] = useState('');
+	const [open, setOpen] = useState(false);
+	const [form, setForm] = useState(EMPTY_FORM);
+	const [captchaToken, setCaptchaToken] = useState(null);
+	const [problem, setProblem] = useState(null);
+	const [sending, setSending] = useState(false);
+	const [sent, setSent] = useState(false);
+	const triggerRef = useRef(null);
+	const firstFieldRef = useRef(null);
 	const recaptchaRef = useRef(null);
-	const [recaptchaValue, setRecaptchaValue] = useState(null);
-	const [isVerified, setIsVerified] = useState(false);
-	const [isBrowser, setIsBrowser] = useState(false);
-	const [submissionAttempts, setSubmissionAttempts] = useState(0);
-
-	// Set isBrowser to true once component mounts
-	useEffect(() => {
-		setIsBrowser(true);
-		console.log('Formular component mounted');
-		// Log reCAPTCHA key status for debugging
-		console.log(
-			'reCAPTCHA key available:',
-			getRecaptchaSiteKey() ? 'Yes' : 'No',
-		);
-	}, []);
-
-	const handleClick = (event) => {
-		setAnchorEl(event.currentTarget);
-	};
-
-	const handleClose = () => {
-		setAlert('');
-		setAnchorEl(null);
-		setSubmissionAttempts(0);
-	};
-
-	const validatePhone = (phoneNumber) => {
-		// Regular expression for Romanian phone numbers, including +40 country code
-		const romaniaRegex = /^\+(?:40)?[1-9]\d{8}$/;
-
-		// Additional check for Romanian mobile numbers starting with '07'
-		const mobileRegex = /^07[2-8]\d{7}$/;
-
-		return romaniaRegex.test(phoneNumber) || mobileRegex.test(phoneNumber);
-	};
-
-	const validateEmail = (email) => {
-		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-		return emailRegex.test(email);
-	};
-
-	const resetForm = () => {
-		setName('');
-		setEmail('');
-		setPhone('');
-		if (recaptchaRef.current) {
-			recaptchaRef.current.reset();
-		}
-		setRecaptchaValue(null);
-		setIsVerified(false);
-		setSubmissionAttempts(0);
-	};
-
-	const handleSubmit = async (event) => {
-		event.preventDefault();
-		setSubmissionAttempts((prev) => prev + 1);
-
-		try {
-			setLoading(true);
-
-			if (name === '' || email === '' || phone === '' || !isVerified) {
-				console.log('Form validation failed - missing required fields');
-				setAlert('error');
-				setLoading(false);
-				return;
-			}
-
-			if (!recaptchaValue) {
-				console.log('ReCAPTCHA verification failed');
-				setAlert('error');
-				setLoading(false);
-				return;
-			}
-
-			if (!validatePhone(phone)) {
-				console.log('Invalid phone number:', phone);
-				setAlert('phone');
-				setLoading(false);
-				return;
-			}
-
-			if (!validateEmail(email)) {
-				console.log('Invalid email:', email);
-				setAlert('error');
-				setLoading(false);
-				return;
-			}
-
-			const data = {
-				name,
-				email,
-				phone,
-				recaptchaValue,
-				timestamp: new Date().toISOString(),
-				attempt: submissionAttempts,
-			};
-
-			console.log('Submitting form data:', data);
-
-			try {
-				// Add caching prevention headers and request ID for tracing
-				const res = await axios.post('/api/contact', data, {
-					headers: {
-						'Content-Type': 'application/json',
-						'Cache-Control':
-							'no-cache, no-store, max-age=0, must-revalidate',
-						Pragma: 'no-cache',
-						Expires: '0',
-						'X-Request-ID': `form-${Date.now()}-${Math.random()
-							.toString(36)
-							.substring(2, 15)}`,
-					},
-					timeout: 15000, // 15 second timeout
-				});
-
-				console.log('Form submission response:', res.status, res.data);
-
-				if (res.status === 200) {
-					setAlert('success');
-					resetForm();
-					setTimeout(() => handleClose(), 2000);
-				} else {
-					console.error('Server error:', res.status, res.data);
-					setAlert('error');
-				}
-			} catch (axiosError) {
-				// Detailed error logging
-				console.error(
-					'Axios request failed:',
-					axiosError.message,
-					'Response data:',
-					axiosError.response?.data,
-					'Status:',
-					axiosError.response?.status,
-				);
-				setAlert('error');
-			}
-		} catch (error) {
-			console.error('Client-side error:', error);
-			setAlert('error');
-		} finally {
-			setLoading(false);
-		}
-	};
-
-	const handleCaptchaSubmission = (token) => {
-		console.log('ReCAPTCHA token received:', token ? 'valid' : 'invalid');
-		setRecaptchaValue(token);
-		setIsVerified(!!token);
-	};
-
-	const open = Boolean(anchorEl);
-	const id = open ? 'simple-popover' : undefined;
-
-	// Only render form if in browser environment
-	if (!isBrowser) {
-		return (
-			<button type="button" className="sv-btn sv-btn-line" disabled>
-				<MailOutlineIcon fontSize="small" /> Trimite un mesaj
-			</button>
-		);
-	}
-
-	// Get recaptcha key
 	const recaptchaKey = getRecaptchaSiteKey();
 
+	const dialogRef = useRef(null);
+
+	const openDialog = () => {
+		if (sent) {
+			setSent(false);
+			setForm(EMPTY_FORM);
+		}
+		setOpen(true);
+	};
+
+	const close = () => {
+		setOpen(false);
+		setProblem(null);
+	};
+
+	useEffect(() => {
+		if (!open) return undefined;
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		(firstFieldRef.current ?? dialogRef.current)?.focus();
+		const closeOnEscape = (event) => {
+			if (event.key === 'Escape') close();
+		};
+		document.addEventListener('keydown', closeOnEscape);
+		return () => {
+			document.body.style.overflow = previousOverflow;
+			document.removeEventListener('keydown', closeOnEscape);
+			triggerRef.current?.focus();
+		};
+	}, [open]);
+
+	const update = (field) => (event) => {
+		setForm((current) => ({ ...current, [field]: event.target.value }));
+		if (problem?.field === field) setProblem(null);
+	};
+
+	const submit = async (event) => {
+		event.preventDefault();
+		const found = findProblem(form, captchaToken);
+		setProblem(found);
+		if (found) return;
+
+		setSending(true);
+		const controller = new AbortController();
+		const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+		try {
+			const response = await fetch('/api/contact', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				cache: 'no-store',
+				signal: controller.signal,
+				body: JSON.stringify({
+					name: form.name.trim(),
+					email: form.email.trim(),
+					phone: normalizePhone(form.phone),
+					recaptchaValue: captchaToken,
+				}),
+			});
+			if (!response.ok) throw new Error(`Contact API responded ${response.status}`);
+			setSent(true);
+		} catch (error) {
+			console.error(error);
+			setProblem({ field: null, message: `Mesajul nu a putut fi trimis. Încearcă din nou sau sună la ${PHONE_LABEL}.` });
+		} finally {
+			clearTimeout(timeout);
+			setSending(false);
+			recaptchaRef.current?.reset();
+			setCaptchaToken(null);
+		}
+	};
+
+	const fieldProps = (field) => ({
+		value: form[field],
+		onChange: update(field),
+		'aria-invalid': problem?.field === field || undefined,
+		'aria-describedby': problem?.field === field ? 'sv-form-problem' : undefined,
+	});
+
 	return (
-		<div>
-			<button type="button" className="sv-btn sv-btn-line" aria-describedby={id} onClick={handleClick}>
-				<MailOutlineIcon fontSize="small" /> Trimite un mesaj
+		<>
+			<button ref={triggerRef} type="button" className="sv-btn sv-btn-line" aria-haspopup="dialog" onClick={openDialog}>
+				<Mail size={18} aria-hidden="true" /> Trimite un mesaj
 			</button>
 
-			<Popover
-				id={id}
-				open={open}
-				anchorEl={anchorEl}
-				onClose={handleClose}
-				anchorOrigin={{
-					vertical: 'top',
-					horizontal: 'right',
-				}}
-				transformOrigin={{
-					vertical: 'bottom',
-					horizontal: 'left',
-				}}>
-				{alert === 'success' && (
-					<Alert
-						variant="filled"
-						severity="success"
-						onClose={() => setAlert('')}>
-						Felicitări! Vei primi un email de confirmare!
-					</Alert>
-				)}
-				{alert === 'error' && (
-					<Alert
-						variant="filled"
-						severity="error"
-						onClose={() => setAlert('')}>
-						Completează toate câmpurile corect!
-					</Alert>
-				)}
-				{alert === 'phone' && (
-					<Alert
-						variant="filled"
-						severity="error"
-						onClose={() => setAlert('')}>
-						Numărul de telefon nu este valid!
-					</Alert>
-				)}
+			{open && (
+				<div className="sv-dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && close()}>
+					<div ref={dialogRef} tabIndex={-1} className="sv-dialog" role="dialog" aria-modal="true" aria-labelledby="sv-dialog-title">
+						<button type="button" className="sv-dialog-close" aria-label="Închide" onClick={close}>
+							<X size={20} aria-hidden="true" />
+						</button>
 
-				<Typography
-					sx={{ p: 2 }}
-					className="desc text-center font-semibold">
-					Introdu datele tale
-				</Typography>
+						{sent ? (
+							<div className="sv-dialog-done" role="status">
+								<span className="sv-dialog-check"><Check size={26} aria-hidden="true" /></span>
+								<h2 id="sv-dialog-title" className="sv-dialog-title">Mulțumim, am primit datele.</h2>
+								<p className="sv-dialog-lede">Te contactăm în cel mai scurt timp. Verifică și emailul pentru confirmare.</p>
+								<button type="button" className="sv-btn sv-btn-solid sv-dialog-submit" onClick={close}>Închide</button>
+							</div>
+						) : (
+							<>
+								<p className="sv-kicker">Mesaj către cabinet</p>
+								<h2 id="sv-dialog-title" className="sv-dialog-title">Lasă-ne datele tale</h2>
+								<p className="sv-dialog-lede">Te contactăm noi pentru programare și primești un email de confirmare.</p>
 
-				<form
-					className="mx-3 flex flex-col justify-center"
-					onSubmit={handleSubmit}>
-					{recaptchaKey ? (
-						<ReCAPTCHA
-							sitekey={recaptchaKey}
-							ref={recaptchaRef}
-							onChange={handleCaptchaSubmission}
-						/>
-					) : (
-						<Alert variant="outlined" severity="warning" className="mb-2">
-							reCAPTCHA key missing. Contact administrators.
-						</Alert>
-					)}
-					<TextField
-						type="text"
-						variant="outlined"
-						label="Nume"
-						className="mb-2"
-						onChange={(e) => setName(e.target.value)}
-						value={name}
-					/>
-					<TextField
-						type="email"
-						variant="outlined"
-						label="Adresa de email"
-						className="mb-2"
-						onChange={(e) => setEmail(e.target.value)}
-						value={email}
-					/>
-					<TextField
-						type="text"
-						variant="outlined"
-						label="Telefon"
-						className="mb-2"
-						onChange={(e) => setPhone(e.target.value)}
-						value={phone}
-					/>
-					<Button
-						className="mb-2"
-						type="submit"
-						disabled={
-							!isVerified ||
-							name === '' ||
-							!validateEmail(email) ||
-							!validatePhone(phone) ||
-							loading === true
-						}>
-						Trimite{' '}
-						{loading === true && (
-							<CircularProgress size={24} sx={{ marginLeft: 2 }} />
+								{recaptchaKey ? (
+									<form className="sv-dialog-form" onSubmit={submit} noValidate>
+										<label className="sv-field">
+											<span>Nume</span>
+											<input ref={firstFieldRef} type="text" name="name" autoComplete="name" {...fieldProps('name')} />
+										</label>
+										<label className="sv-field">
+											<span>Email</span>
+											<input type="email" name="email" autoComplete="email" inputMode="email" {...fieldProps('email')} />
+										</label>
+										<label className="sv-field">
+											<span>Telefon</span>
+											<input type="tel" name="phone" autoComplete="tel" inputMode="tel" placeholder="07xx xxx xxx" {...fieldProps('phone')} />
+										</label>
+
+										<div className="sv-dialog-captcha">
+											<ReCAPTCHA
+												ref={recaptchaRef}
+												sitekey={recaptchaKey}
+												hl="ro"
+												onChange={(token) => {
+													setCaptchaToken(token);
+													if (token && problem && !problem.field) setProblem(null);
+												}}
+												onExpired={() => setCaptchaToken(null)}
+											/>
+										</div>
+
+										<p id="sv-form-problem" className="sv-dialog-problem" role="alert">
+											{problem?.message}
+										</p>
+
+										<button type="submit" className="sv-btn sv-btn-solid sv-dialog-submit" disabled={sending}>
+											{sending ? 'Se trimite…' : 'Trimite datele'}
+										</button>
+									</form>
+								) : (
+									<p className="sv-dialog-problem" role="alert">
+										Formularul nu e disponibil momentan. Sună-ne la <a href={PHONE_HREF}>{PHONE_LABEL}</a>.
+									</p>
+								)}
+							</>
 						)}
-					</Button>
-				</form>
-			</Popover>
-		</div>
+					</div>
+				</div>
+			)}
+		</>
 	);
 };
 

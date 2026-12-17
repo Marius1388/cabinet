@@ -217,6 +217,80 @@ img { display: block; max-width: 100%; }
 .sv-contact-form { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: rgba(244, 247, 241, 0.8); }
 .sv-contact-form .sv-btn-line { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(244, 247, 241, 0.6); }
 .sv-contact-form .sv-btn-line:hover { background: rgba(244, 247, 241, 0.1); }
+.sv-contact-form .sv-btn-line svg { flex: none; }
+
+.sv-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(24, 48, 31, 0.42);
+  backdrop-filter: blur(6px);
+  animation: sv-fade 180ms ease-out;
+}
+.sv-dialog {
+  position: relative;
+  width: min(100%, 460px);
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: 28px;
+  background: var(--sv-card);
+  color: var(--sv-ink);
+  box-shadow: 0 40px 80px -30px rgba(24, 48, 31, 0.45);
+  animation: sv-rise 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sv-dialog:focus { outline: none; }
+.sv-dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sv-paper);
+  color: var(--sv-ink);
+  cursor: pointer;
+}
+.sv-dialog-close:hover { background: var(--sv-scrub-soft); }
+.sv-dialog-title { margin-top: 10px; padding-right: 40px; font-family: var(--sv-serif); font-weight: 400; font-size: clamp(1.6rem, 3vw, 1.9rem); line-height: 1.1; }
+.sv-dialog-lede { margin-top: 10px; color: var(--sv-muted); font-size: 0.9375rem; line-height: 1.5; }
+.sv-dialog-form { margin-top: 24px; display: grid; gap: 16px; }
+.sv-field { display: grid; gap: 6px; }
+.sv-field span { font-size: 0.875rem; font-weight: 500; color: var(--sv-ink); }
+.sv-field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--sv-line);
+  border-radius: 14px;
+  background: var(--sv-paper);
+  color: var(--sv-ink);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.sv-field input::placeholder { color: rgba(85, 102, 90, 0.6); }
+.sv-field input:focus { outline: none; border-color: var(--sv-green); background: var(--sv-card); box-shadow: 0 0 0 4px var(--sv-scrub-soft); }
+.sv-field input[aria-invalid="true"] { border-color: #B4432F; box-shadow: 0 0 0 4px #FBEAE6; }
+.sv-dialog-captcha { min-height: 78px; overflow-x: auto; }
+.sv-dialog-problem { margin-top: 16px; min-height: 0; color: #8A2C1C; font-size: 0.9375rem; line-height: 1.45; }
+.sv-dialog-form .sv-dialog-problem { margin-top: 0; }
+.sv-dialog-problem:empty { display: none; }
+.sv-dialog-problem a { color: inherit; font-weight: 600; }
+.sv-dialog-submit { width: 100%; justify-content: center; margin-top: 4px; }
+.sv-dialog-submit:disabled { opacity: 0.6; cursor: progress; }
+.sv-dialog-done { display: grid; justify-items: start; }
+.sv-dialog-done .sv-dialog-submit { margin-top: 24px; }
+.sv-dialog-check { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sv-scrub-soft); color: var(--sv-green); }
+
+@keyframes sv-fade { from { opacity: 0; } }
+@keyframes sv-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+
 .sv-map { min-height: 420px; border-radius: 28px; overflow: hidden; background: var(--sv-scrub-soft); box-shadow: inset 0 0 0 1px var(--sv-line); display: grid; place-items: center; color: var(--sv-muted); }
 
 .sv-footer { border-top: 1px solid var(--sv-line); background: var(--sv-card); }
@@ -275,10 +349,13 @@ img { display: block; max-width: 100%; }
 
 @media (max-width: 520px) {
   .sv-services { grid-template-columns: 1fr; }
+  .sv-dialog-backdrop { place-items: end center; padding: 12px 12px 0; }
+  .sv-dialog { border-radius: 24px 24px 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .sv-reveal { opacity: 1; transform: none; transition: none; }
   .sv-portrait-tooth, .sv-service-art img, .sv-gallery img { transition: none; transform: none; }
+  .sv-dialog-backdrop, .sv-dialog { animation: none; }
 }
