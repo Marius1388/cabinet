@@ -1,92 +1,56 @@
 import React from 'react';
-import { Phone as PhoneIcon } from '@mui/icons-material';
 import { GoogleMap, Marker, useLoadScript } from '@react-google-maps/api';
 import Formular from '@components/Formular';
-import StyledSection from './StyledSection';
 import { getGoogleMapsApiKey } from '@/config/envConfig';
+import { PHONE_HREF, PHONE_LABEL, WEEK, formatHours } from './schedule';
+
+const CENTER = { lat: 45.7974016, lng: 22.0669081 };
 
 const Contact = () => {
-	// Log API key status for debugging
-	React.useEffect(() => {
-		console.log(
-			'Google Maps API Key Status:',
-			getGoogleMapsApiKey() ? 'Available' : 'Missing',
-		);
-	}, []);
-
-	const { isLoaded, loadError } = useLoadScript({
-		googleMapsApiKey: getGoogleMapsApiKey(),
-	});
-
-	// Log any load errors
-	React.useEffect(() => {
-		if (loadError) console.error('Google Maps load error:', loadError);
-	}, [loadError]);
-
-	const center = { lat: 45.7974016, lng: 22.0669081 };
+	const { isLoaded, loadError } = useLoadScript({ googleMapsApiKey: getGoogleMapsApiKey() });
 
 	return (
-		<StyledSection propId="contact">
-			<h2 className="green_gradient text-3xl font-bold">Contact</h2>
-			<div className="mt-4 flex flex-col items-center justify-center gap-6 md:flex-row md:justify-between">
-				<div className="md:w-1/2">
-					<p className="desc mt-3 text-center">
-						Ne găsiți în Traian Vuia, DN 68A, nr. 31 &#128515;
-					</p>
-					<h3 className="mt-4 text-center text-xl font-bold">Program</h3>
-					<p className="mt-2 text-center text-lg font-medium">
-						Luni: 08.00-14.00
-					</p>
-					<p className="mt-2 text-center text-lg font-medium">
-						Joi: 14.00-18.00
-					</p>
-					<p className="mt-4 text-center text-lg font-medium">
-						<a
-							href="tel:+40720894803"
-							className="flex items-center justify-center gap-2 transition-colors hover:text-primary">
-							<PhoneIcon /> +4 0720 894 803
-						</a>
-					</p>
-					<div className="desc mt-4 flex flex-row flex-wrap items-center justify-center gap-1 text-center">
-						<p>Sună-ne sau trimite-ne un mesaj:</p>
+		<section id="contact" className="sv-section">
+			<div className="sv-container sv-contact">
+				<div className="sv-contact-card sv-reveal">
+					<p className="sv-kicker">Program și contact</p>
+					<h2 className="sv-title">Programările se fac la telefon</h2>
+					<a href={PHONE_HREF} className="sv-contact-phone">
+						{PHONE_LABEL}
+					</a>
+					<ul className="sv-contact-list">
+						<li>
+							<span className="label">Adresa</span>
+							<span>Traian Vuia, DN 68A, nr. 31, județul Timiș</span>
+						</li>
+						{WEEK.filter((d) => d.hours).map((d) => (
+							<li key={d.day}>
+								<span className="label">{d.name[0].toUpperCase() + d.name.slice(1)}</span>
+								<span>{formatHours(d.hours)}</span>
+							</li>
+						))}
+					</ul>
+					<div className="sv-contact-form">
+						<span>Preferi să scrii?</span>
 						<Formular />
 					</div>
 				</div>
-				<div className="flex w-full justify-center md:w-1/2">
-					{loadError && (
-						<div className="flex h-80 w-full max-w-md items-center justify-center rounded-lg border border-red-200 bg-red-50 p-4">
-							<p className="text-center text-red-600">
-								Unable to load Google Maps. Please try again later.
-							</p>
-						</div>
-					)}
 
-					{!isLoaded && !loadError ? (
-						<div className="flex h-80 w-full max-w-md items-center justify-center rounded-lg bg-gray-100">
-							<p>Se încarcă harta...</p>
-						</div>
-					) : isLoaded && !loadError ? (
-						<div className="h-80 w-full max-w-md overflow-hidden rounded-lg shadow-md">
-							<GoogleMap
-								mapContainerStyle={{
-									width: '100%',
-									height: '100%',
-								}}
-								center={center}
-								zoom={14}
-								options={{
-									zoomControl: true,
-									mapTypeControl: false,
-									streetViewControl: false,
-									fullscreenControl: true,
-								}}>
-								<Marker position={center} />
-							</GoogleMap>
-						</div>
-					) : null}
+				<div className="sv-map sv-reveal">
+					{loadError && <p>Harta nu s-a putut încărca. Adresa: Traian Vuia, DN 68A, nr. 31.</p>}
+					{!isLoaded && !loadError && <p>Se încarcă harta…</p>}
+					{isLoaded && !loadError && (
+						<GoogleMap
+							mapContainerStyle={{ width: '100%', height: '100%', minHeight: 420 }}
+							center={CENTER}
+							zoom={14}
+							options={{ zoomControl: true, mapTypeControl: false, streetViewControl: false, fullscreenControl: true }}>
+							<Marker position={CENTER} />
+						</GoogleMap>
+					)}
 				</div>
 			</div>
-		</StyledSection>
+		</section>
 	);
 };
 

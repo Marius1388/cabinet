@@ -1,49 +1,55 @@
 import React from 'react';
-import StyledSection from './StyledSection';
 
-const list = [
+const SERVICES = [
 	{
-		name: 'endodonție',
-		description: 'Tratamentul afecțiunilor dintelui',
+		name: 'Endodonție',
+		art: 'svc-endodontie',
+		description: 'Tratamentul afecțiunilor din interiorul dintelui, adică tratamentele de canal.',
 	},
 	{
-		name: 'protetică dentară',
+		name: 'Protetică dentară',
+		art: 'svc-protetica',
 		description:
-			'Înlocuirea dinților lipsă sau reabilitarea orală complexă a arcadelor dentare',
+			'Înlocuirea dinților lipsă sau reabilitarea orală complexă a arcadelor dentare: coroane, punți, proteze.',
 	},
 	{
-		name: 'profilaxie',
+		name: 'Profilaxie',
+		art: 'svc-profilaxie',
 		description:
-			'O serie de proceduri stomatologice care se fac pentru a preveni apariția problemelor stomatologice (detartrajul, periajul profesional, depistarea cariilor incipiente și evaluarea obturațiilor, sigilarea șanțurilor și fosetelor, fluorizarea dinților)',
+			'Detartraj, periaj profesional, depistarea cariilor incipiente, sigilare și fluorizare, ca problemele să nu apară.',
 	},
 	{
-		name: 'albirea dentară',
-		description:
-			'Un procedeu prin care se redau dinților îngălbeniți o culoare mai albă',
+		name: 'Albire dentară',
+		art: 'svc-albire',
+		description: 'Un procedeu prin care dinților îngălbeniți li se redă o culoare mai albă.',
 	},
 ];
 
-const Servicii = () => {
-	return (
-		<StyledSection propId="servicii">
-			<h2 className="green_gradient text-3xl font-bold">Servicii</h2>
-			{list.map((item, i) => (
-				<div key={i}>
-					<div className="my-4 flex flex-col items-center gap-2 md:flex-row md:justify-between md:gap-6">
-						<p className="desc text-center font-semibold uppercase md:w-1/3">
-							{item.name}
-						</p>
-						<p className="text-left text-lg font-normal md:w-2/3">
-							{item.description}
-						</p>
-					</div>
-					{i < list.length - 1 && (
-						<hr className="mx-auto h-0.5 w-[85%] border-0 bg-[var(--primary-light)]" />
-					)}
-				</div>
-			))}
-		</StyledSection>
-	);
-};
+const Servicii = () => (
+	<section id="servicii" className="sv-section">
+		<div className="sv-container">
+			<div className="sv-reveal" style={{ maxWidth: '40rem' }}>
+				<p className="sv-kicker">Servicii</p>
+				<h2 className="sv-title" style={{ marginTop: 12 }}>
+					De la un control de rutină la o lucrare completă
+				</h2>
+				<p className="sv-lede" style={{ marginTop: 16 }}>
+					Pentru implantologie lucrăm împreună cu clinici partenere.
+				</p>
+			</div>
+			<div className="sv-services">
+				{SERVICES.map((service) => (
+					<article key={service.name} className="sv-service sv-reveal">
+						<div className="sv-service-art">
+							<img src={`/assets/layers/${service.art}.webp`} alt="" loading="lazy" />
+						</div>
+						<h3>{service.name}</h3>
+						<p>{service.description}</p>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+);
 
 export default Servicii;

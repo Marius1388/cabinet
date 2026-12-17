@@ -16,14 +16,11 @@ import Home from './Home';
 const rootRoute = createRootRoute({
 	component: () => (
 		<>
-			<div className="main">
-				<div className="gradient" />
-			</div>
-			<main className="app">
-				<Nav />
+			<Nav />
+			<main id="top">
 				<Outlet />
-				<Footer />
 			</main>
+			<Footer />
 		</>
 	),
 });

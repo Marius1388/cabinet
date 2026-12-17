@@ -2,7 +2,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Popover from '@mui/material/Popover';
 import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
 import { MailOutline as MailOutlineIcon } from '@mui/icons-material';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
@@ -177,12 +176,9 @@ const Formular = () => {
 	// Only render form if in browser environment
 	if (!isBrowser) {
 		return (
-			<IconButton
-				aria-label="Contact form"
-				variant="contained"
-				onClick={() => {}}>
-				<MailOutlineIcon fontSize="large" />
-			</IconButton>
+			<button type="button" className="sv-btn sv-btn-line" disabled>
+				<MailOutlineIcon fontSize="small" /> Trimite un mesaj
+			</button>
 		);
 	}
 
@@ -191,12 +187,9 @@ const Formular = () => {
 
 	return (
 		<div>
-			<IconButton
-				aria-describedby={id}
-				variant="contained"
-				onClick={handleClick}>
-				<MailOutlineIcon fontSize="large" />
-			</IconButton>
+			<button type="button" className="sv-btn sv-btn-line" aria-describedby={id} onClick={handleClick}>
+				<MailOutlineIcon fontSize="small" /> Trimite un mesaj
+			</button>
 
 			<Popover
 				id={id}

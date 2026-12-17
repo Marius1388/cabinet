@@ -1,181 +1,69 @@
 import React, { useState, useEffect } from 'react';
 import ScrollLink from './ScrollLink';
+import { PHONE_HREF } from './schedule';
+
+const LINKS = [
+	{ href: '#despre-noi', label: 'Despre noi' },
+	{ href: '#servicii', label: 'Servicii' },
+	{ href: '#galerie', label: 'Galerie' },
+	{ href: '#contact', label: 'Program și contact' },
+];
 
 const Nav = () => {
 	const [isScrolled, setIsScrolled] = useState(false);
-	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-	// Handle scroll event to change navbar appearance
 	useEffect(() => {
-		const handleScroll = () => {
-			const scrollThreshold = 10;
-			if (window.scrollY > scrollThreshold) {
-				setIsScrolled(true);
-			} else {
-				setIsScrolled(false);
-			}
-		};
-
-		window.addEventListener('scroll', handleScroll);
-		handleScroll(); // Initial check
-
-		return () => {
-			window.removeEventListener('scroll', handleScroll);
-		};
+		const onScroll = () => setIsScrolled(window.scrollY > 8);
+		window.addEventListener('scroll', onScroll, { passive: true });
+		onScroll();
+		return () => window.removeEventListener('scroll', onScroll);
 	}, []);
 
-	const toggleMobileMenu = () => {
-		setIsMobileMenuOpen(!isMobileMenuOpen);
-	};
-
-	const closeMobileMenu = () => {
-		setIsMobileMenuOpen(false);
-	};
-
-	// Class definitions with blur and gradient effects
-	const navBaseClasses =
-		'fixed left-0 right-0 top-0 z-20 transition-all duration-350 ease-in-out';
-
-	// Use backdrop-filter for blur effect when scrolled with a subtle gradient
-	const navScrolledClasses =
-		'py-2 shadow-lg border-b border-gray-200 bg-gradient-to-r from-white/80 via-white/85 to-white/80 backdrop-filter backdrop-blur-md';
-
-	// The hero behind the nav is light, so the initial state also needs
-	// dark text — just a lighter, borderless bar than the scrolled one
-	const navInitialClasses =
-		'py-4 bg-gradient-to-b from-white/70 via-white/40 to-transparent backdrop-filter backdrop-blur-sm';
-
-	const linkBaseClasses = 'nav_link transition-colors duration-300';
-	const linkScrolledClasses = 'text-gray-800 hover:text-primary';
-	const linkInitialClasses = 'text-gray-700 hover:text-primary';
-
-	const logoTextColor = 'text-primary';
-
-	const ctaBaseClasses =
-		'btn rounded-full px-5 py-2 transition-all duration-300';
-	const ctaScrolledClasses = 'bg-primary text-white hover:bg-primary-dark';
-	const ctaInitialClasses =
-		'bg-primary text-white hover:bg-primary-dark shadow-sm';
+	const closeMenu = () => setIsMenuOpen(false);
 
 	return (
-		<nav
-			className={`${navBaseClasses} ${
-				isScrolled ? navScrolledClasses : navInitialClasses
-			}`}
-			aria-label="Main Navigation">
-			<div className="container mx-auto flex items-center justify-between px-4">
-				{/* Logo */}
-				<ScrollLink
-					href="#top"
-					className="flex items-center"
-					onClick={closeMobileMenu}
-					aria-label="SmileVillage Home">
-					<span
-						className={`font-montserrat text-2xl font-bold transition-colors duration-300 sm:text-3xl ${logoTextColor}`}>
-						SmileVillage
-					</span>
+		<nav className={`sv-nav ${isScrolled ? 'is-scrolled' : ''}`} aria-label="Navigare principală">
+			<div className="sv-container sv-nav-row">
+				<ScrollLink href="#top" className="sv-brand" onClick={closeMenu} aria-label="SmileVillage, începutul paginii">
+					<b>SmileVillage</b>
+					<span>Dr. Roxana Dancea · Traian Vuia</span>
 				</ScrollLink>
 
-				{/* Desktop Navigation */}
-				<div className="hidden items-center space-x-1 md:flex md:space-x-4 lg:space-x-6">
-					<ScrollLink
-						href="#despre-noi"
-						className={`${linkBaseClasses} ${
-							isScrolled ? linkScrolledClasses : linkInitialClasses
-						}`}>
-						Despre noi
-					</ScrollLink>
-					<ScrollLink
-						href="#servicii"
-						className={`${linkBaseClasses} ${
-							isScrolled ? linkScrolledClasses : linkInitialClasses
-						}`}>
-						Servicii
-					</ScrollLink>
-					<ScrollLink
-						href="#galerie"
-						className={`${linkBaseClasses} ${
-							isScrolled ? linkScrolledClasses : linkInitialClasses
-						}`}>
-						Galerie
-					</ScrollLink>
-					<ScrollLink
-						href="#contact"
-						className={`${ctaBaseClasses} ${
-							isScrolled ? ctaScrolledClasses : ctaInitialClasses
-						}`}>
-						Contact
-					</ScrollLink>
+				<div className="sv-links">
+					{LINKS.slice(0, 3).map((link) => (
+						<ScrollLink key={link.href} href={link.href}>
+							{link.label}
+						</ScrollLink>
+					))}
+					<ScrollLink href="#contact">Program</ScrollLink>
+					<a href={PHONE_HREF} className="sv-btn sv-btn-solid">
+						Sună pentru programare
+					</a>
 				</div>
 
-				{/* Mobile Menu Button */}
-				<div className="md:hidden">
-					<button
-						onClick={toggleMobileMenu}
-						className="rounded p-2 text-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-						aria-controls="mobile-menu"
-						aria-expanded={isMobileMenuOpen}
-						aria-label={
-							isMobileMenuOpen ? 'Close main menu' : 'Open main menu'
-						}>
-						<svg
-							className="h-6 w-6"
-							fill="none"
-							stroke="currentColor"
-							viewBox="0 0 24 24"
-							xmlns="http://www.w3.org/2000/svg">
-							{isMobileMenuOpen ? (
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M6 18L18 6M6 6l12 12"
-								/>
-							) : (
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M4 6h16M4 12h16M4 18h16"
-								/>
-							)}
-						</svg>
-					</button>
-				</div>
+				<button
+					type="button"
+					className="sv-menu-toggle"
+					onClick={() => setIsMenuOpen((open) => !open)}
+					aria-controls="sv-mobile-menu"
+					aria-expanded={isMenuOpen}
+					aria-label={isMenuOpen ? 'Închide meniul' : 'Deschide meniul'}>
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+						{isMenuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
+					</svg>
+				</button>
 			</div>
 
-			{/* Mobile Menu */}
-			<div
-				id="mobile-menu"
-				className={`duration-350 overflow-hidden bg-white transition-all ease-in-out md:hidden ${
-					isMobileMenuOpen ? 'max-h-80 shadow-md' : 'max-h-0'
-				}`}>
-				<div className="container mx-auto flex flex-col space-y-1 px-5 pb-4 pt-2">
-					<ScrollLink
-						href="#despre-noi"
-						className="text-gray-800 block py-2 transition-colors hover:text-primary"
-						onClick={closeMobileMenu}>
-						Despre noi
+			<div id="sv-mobile-menu" className={`sv-mobile-menu ${isMenuOpen ? 'is-open' : ''}`}>
+				{LINKS.map((link) => (
+					<ScrollLink key={link.href} href={link.href} onClick={closeMenu}>
+						{link.label}
 					</ScrollLink>
-					<ScrollLink
-						href="#servicii"
-						className="text-gray-800 block py-2 transition-colors hover:text-primary"
-						onClick={closeMobileMenu}>
-						Servicii
-					</ScrollLink>
-					<ScrollLink
-						href="#galerie"
-						className="text-gray-800 block py-2 transition-colors hover:text-primary"
-						onClick={closeMobileMenu}>
-						Galerie
-					</ScrollLink>
-					<ScrollLink
-						href="#contact"
-						className="text-gray-800 block py-2 font-medium transition-colors hover:text-primary"
-						onClick={closeMobileMenu}>
-						Contact
-					</ScrollLink>
-				</div>
+				))}
+				<a href={PHONE_HREF} className="sv-btn sv-btn-solid" onClick={closeMenu}>
+					Sună: 0720 894 803
+				</a>
 			</div>
 		</nav>
 	);

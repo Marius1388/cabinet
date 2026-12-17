@@ -1,0 +1,46 @@
+{
+  "outDir": "../public/assets/layers",
+  "cacheDir": ".layer-cache",
+  "style": "Photoreal 3D studio product render with a warm, friendly, trustworthy mood. Materials: glossy white dental porcelain, soft matte ceramic in warm white, fresh leaf green accents (#7DBA4C, like the green of a dentist's scrubs), light oak wood. Lighting: soft morning daylight from a window on the left, a gentle warm sun tone (#F2C46B) in the highlights, soft realistic contact shadows. Camera: 85mm lens, gentle three-quarter view, crisp focus. Clean and calm, never clinical-cold, never cartoonish. No text, no letters, no numbers, no logos, no people, no hands, no blood.",
+  "layers": [
+    {
+      "id": "tooth-hero",
+      "matte": true,
+      "aspect": "1:1",
+      "width": 900,
+      "prompt": "A single healthy molar sculpted in glossy white porcelain, standing on a small round plinth of light oak wood, with a fresh sprig of green leaves and two tiny white wildflowers resting against the plinth, like something picked from a village garden."
+    },
+    {
+      "id": "svc-endodontie",
+      "matte": true,
+      "aspect": "1:1",
+      "width": 700,
+      "styleRef": "tooth-hero",
+      "prompt": "A porcelain molar shown in an elegant clean cutaway, revealing two slim root canals inside that glow softly in fresh green, as in a calm dental education model."
+    },
+    {
+      "id": "svc-protetica",
+      "matte": true,
+      "aspect": "1:1",
+      "width": 700,
+      "styleRef": "tooth-hero",
+      "prompt": "A natural-looking porcelain dental crown hovering just above a neatly prepared tooth stump, about to be seated, with a soft green light ring where they will meet."
+    },
+    {
+      "id": "svc-profilaxie",
+      "matte": true,
+      "aspect": "1:1",
+      "width": 700,
+      "styleRef": "tooth-hero",
+      "prompt": "A tidy arrangement of a white and green toothbrush lying diagonally, a small coil of dental floss and a round dental mirror, on a little oak tray."
+    },
+    {
+      "id": "svc-albire",
+      "matte": true,
+      "aspect": "1:1",
+      "width": 700,
+      "styleRef": "tooth-hero",
+      "prompt": "A dental shade guide fanned out in an arc, its porcelain tabs going from warm ivory to bright white, with one bright white porcelain tooth standing in front of it catching a soft glow."
+    }
+  ]
+}
